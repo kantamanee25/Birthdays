@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>น้องมูฟ🎂</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .cake-container {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .cake {
+            font-size: 8rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            position: relative;
+            display: inline-block;
+        }
+
+        .cake:hover {
+            transform: scale(1.1);
+        }
+
+        .candle {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            animation: flicker 1s infinite alternate;
+        }
+
+        .blown {
+            opacity: 0.3;
+            animation: none;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .game-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .balloon-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .balloon {
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            padding: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .balloon:hover {
+            transform: scale(1.2);
+        }
+
+        .balloon.popped {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .popup-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup {
+            background: linear-gradient(135deg, #ff6b9d, #ff8a95, #ffa726);
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.7) translateY(50px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: popupBounce 0.6s ease-out forwards;
+        }
+
+        .popup.show {
+            transform: scale(1) translateY(0);
+        }
+
+        .popup-content {
+            color: white;
+        }
+
+        .popup h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .popup-emoji {
+            font-size: 5rem;
+            margin: 20px 0;
+            animation: celebrateEmoji 2s ease-in-out infinite;
+        }
+
+        .popup p {
+            font-size: 1.3rem;
+            margin: 15px 0;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-popup {
+            background: rgba(255, 255, 255, 0.9);
+            color: #ff6b9d;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .close-popup:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-30px);
+            }
+            60% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes flicker {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) rotate(-2deg);
+            }
+            100% {
+                opacity: 0.8;
+                transform: translateX(-50%) rotate(2deg);
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        @keyframes popupBounce {
+            0% {
+                transform: scale(0.3) translateY(100px);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05) translateY(-10px);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes celebrateEmoji {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+            25% {
+                transform: rotate(5deg) scale(1.1);
+            }
+            50% {
+                transform: rotate(-5deg) scale(1.2);
+            }
+            75% {
+                transform: rotate(3deg) scale(1.1);
+            }
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+        }
+
+        .fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .firework {
+            position: absolute;
+            font-size: 2rem;
+            animation: explode 2s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .cake {
+                font-size: 6rem;
+            }
+            .balloon-game {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .popup {
+                padding: 30px;
+            }
+            .popup h2 {
+                font-size: 2rem;
+            }
+            .popup-emoji {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💕Happy Birthday💕</h1>
+        
+        <div class="cake-container">
+            <div class="cake" onclick="blowCandle()">
+                🎂
+                <div class="candle" id="candle">🕯️</div>
+            </div>
+            <div class="message" id="message">คลิกที่เค้ก! 🎂</div>
+        </div>
+
+        <div class="game-section">
+            <h3>🎈 เกมแตกลูกโป่ง กดให้ครบ100🎈</h3>
+            <div class="score">คะแนน: <span id="score">0</span></div>
+            <div class="balloon-game" id="balloonGame"></div>
+            <button class="reset-btn" onclick="resetGame()">เริ่มเกมใหม่</button>
+        </div>
+    </div>
+
+    <div class="fireworks" id="fireworks"></div>
+
+    <!-- Victory Popup -->
+   <div class="popup-overlay" id="victoryPopup">
+    <div class="popup">
+      <div class="popup-content">
+        <h2>💓 เย้! 💓</h2>
+        <div class="popup-emoji">
+          <img id="victoryIcon" src="11.jpg" alt="11.png" style="max-width:100px;">
+        </div>
+        <p><strong>แฮปปี้เบิร์ดเดย์คนเก่ง💕🎂</strong></p>
+        <p> มีความสุขในทุกวันยิ้มเยอะๆขอให้น้องมูฟได้พบกับคนที่รักและห่วงใยเสมอรักตัวเองให้มากๆ💖</p>
+        <p>เก่งมากน้องมูฟ! 🌟</p>
+        <button class="close-popup" onclick="closePopup()"> 💕🎂</button>
+      </div>
+    </div>
+  </div>
+    <script>
+        let score = 0;
+        let gameStarted = false;
+        let victoryShown = false;
+        const balloonEmojis = ['🎈', '🎆', '💖', '⭐', '💫', '🌟'];
+        
+        function blowCandle() {
+            const candle = document.getElementById('candle');
+            const message = document.getElementById('message');
+            
+            candle.classList.add('blown');
+            message.textContent = '🎉 Birthdays are nature\'s way of telling us to eat more cake! 🎉';
+            message.classList.add('show');
+            
+            // สร้างดอกไผ่ไฟ
+            createFireworks();
+            
+            // เริ่มเกม
+            if (!gameStarted) {
+                initGame();
+                gameStarted = true;
+            }
+        }
+
+        function createFireworks() {
+            const fireworksContainer = document.getElementById('fireworks');
+            const colors = ['🎆', '✨', '🎊', '💥', '⭐', '💖', '💕'];
+            
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.textContent = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.left = Math.random() * 100 + '%';
+                    firework.style.top = Math.random() * 100 + '%';
+                    fireworksContainer.appendChild(firework);
+                    
+                    setTimeout(() => {
+                        firework.remove();
+                    }, 2000);
+                }, i * 300);
+            }
+        }
+
+        function initGame() {
+            const gameContainer = document.getElementById('balloonGame');
+            gameContainer.innerHTML = '';
+            
+            // สร้างลูกโป่ง 8 ลูก
+            for (let i = 0; i < 8; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                balloon.textContent = balloonEmojis[Math.floor(Math.random() * balloonEmojis.length)];
+                balloon.style.animationDelay = Math.random() * 2 + 's';
+                balloon.onclick = () => popBalloon(balloon);
+                gameContainer.appendChild(balloon);
+            }
+        }
+
+        function popBalloon(balloon) {
+            if (balloon.classList.contains('popped')) return;
+            
+            balloon.classList.add('popped');
+            score += 10;
+            document.getElementById('score').textContent = score;
+            
+            // เช็คคะแนนครบ 100
+            if (score >= 100 && !victoryShown) {
+                showVictoryPopup();
+                victoryShown = true;
+            }
+            
+            // เสียงเด็ด (แทนด้วยการสั่น)
+            if (navigator.vibrate) {
+                navigator.vibrate(100);
+            }
+            
+            // สร้างลูกโป่งใหม่หลัง 1 วินาที
+            setTimeout(() => {
+                balloon.classList.remove('popped');
+                balloon.textContent = balloonEmojis[Math.floor(Math.random() * balloonEmojis.length)];
+            }, 1000);
+        }
+
+        function showVictoryPopup() {
+            const popup = document.getElementById('victoryPopup');
+            popup.classList.add('show');
+            
+            // สร้างดอกไผ่ไฟพิเศษ
+            createVictoryFireworks();
+        }
+
+        function createVictoryFireworks() {
+            const fireworksContainer = document.getElementById('fireworks');
+            const colors = ['🎆', '✨', '🎊', '💥', '⭐', '💖', '💕', '🏆', '🌟'];
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.textContent = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.left = Math.random() * 100 + '%';
+                    firework.style.top = Math.random() * 100 + '%';
+                    fireworksContainer.appendChild(firework);
+                    
+                    setTimeout(() => {
+                        firework.remove();
+                    }, 3000);
+                }, i * 200);
+            }
+        }
+
+        function closePopup() {
+            const popup = document.getElementById('victoryPopup');
+            popup.classList.remove('show');
+        }
+
+        function resetGame() {
+            score = 0;
+            victoryShown = false;
+            document.getElementById('score').textContent = score;
+            closePopup();
+            initGame();
+        }
+
+        // เริ่มต้นแสดงลูกโป่งเมื่อโหลดหน้าเว็บ
+        window.onload = function() {
+            const message = document.getElementById('message');
+            setTimeout(() => {
+                message.classList.add('show');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
